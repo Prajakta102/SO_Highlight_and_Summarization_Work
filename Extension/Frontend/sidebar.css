@@ -1,0 +1,456 @@
+/* extension/sidebar.css  v3.0
+ * ============================
+ * Styles for:
+ *   - Sidebar (summarize feature)
+ *   - Toggle button
+ *   - Code/Bold/Italic highlight marks (sidebar + page)
+ *   - Textarea suggestion panel (new feature)
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap');
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   BODY SHIFT
+   ══════════════════════════════════════════════════════════════════════════════ */
+body.sos-body-shift {
+  margin-right: 480px !important;
+  transition: margin-right 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   TOGGLE BUTTON
+   ══════════════════════════════════════════════════════════════════════════════ */
+#so-summarizer-toggle {
+  position: fixed;
+  top: 120px; right: 0;
+  z-index: 999998;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 12px 8px 10px;
+  background: #0d0d0f;
+  border: 1px solid #2a2a2e; border-right: none;
+  border-radius: 10px 0 0 10px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: -3px 0 18px rgba(0,0,0,0.4);
+}
+#so-summarizer-toggle:hover { background: #1a1a1e; }
+#so-summarizer-toggle.sos-btn-active {
+  background: linear-gradient(180deg,#f5a623,#e8541a);
+  border-color: transparent;
+}
+.sos-btn-icon  { font-family:'Space Mono',monospace; font-size:16px; font-weight:700; color:#f5a623; }
+.sos-btn-label {
+  font-family:'DM Sans',sans-serif; font-size:9px; font-weight:500;
+  letter-spacing:.06em; text-transform:uppercase; color:#666;
+  writing-mode:vertical-rl;
+}
+#so-summarizer-toggle.sos-btn-active .sos-btn-icon,
+#so-summarizer-toggle.sos-btn-active .sos-btn-label { color:#0d0d0f; }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   SIDEBAR
+   ══════════════════════════════════════════════════════════════════════════════ */
+#so-summarizer-sidebar {
+  position: fixed;
+  top: 0; right: -480px;
+  width: 480px; height: 100vh;
+  z-index: 999999;
+  background: #0d0d0f;
+  border-left: 1px solid #1e1e22;
+  display: flex; flex-direction: column;
+  font-family: 'DM Sans', sans-serif;
+  transition: right 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: -8px 0 40px rgba(0,0,0,0.6);
+  overflow: hidden;
+}
+#so-summarizer-sidebar.sos-open { right: 0; }
+
+/* ── Header ──────────────────────────────────────────────────────────────────── */
+.sos-header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 16px;
+  background:#0d0d0f; border-bottom:1px solid #1e1e22; flex-shrink:0;
+}
+.sos-header-left { display:flex; align-items:center; gap:10px; }
+.sos-logo {
+  width:32px; height:32px;
+  background:linear-gradient(135deg,#f5a623,#e8541a);
+  border-radius:7px; display:grid; place-items:center;
+  font-family:'Space Mono',monospace; font-size:15px; font-weight:700; color:#0d0d0f;
+}
+.sos-title    { font-size:13px; font-weight:500; color:#e8e6e0; }
+.sos-subtitle { font-size:10px; color:#555; font-family:'Space Mono',monospace; }
+.sos-header-actions { display:flex; gap:6px; }
+.sos-icon-btn {
+  width:28px; height:28px; border-radius:6px; border:1px solid #2a2a2e;
+  background:transparent; color:#666; cursor:pointer; font-size:12px;
+  display:grid; place-items:center; transition:all 0.15s;
+}
+.sos-icon-btn:hover { background:#1a1a1e; color:#ddd; }
+
+/* ── Legend ─────────────────────────────────────────────────────────────────── */
+.sos-legend {
+  display: flex; gap: 12px; padding: 6px 16px;
+  background: #111114; border-bottom: 1px solid #1e1e22; flex-shrink: 0;
+}
+.sos-legend-item {
+  font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 700;
+}
+
+/* ── Question strip ──────────────────────────────────────────────────────────── */
+.sos-question-strip {
+  display:none; padding:8px 16px; font-size:11px; color:#888;
+  background:#111114; border-bottom:1px solid #1e1e22;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-style:italic;
+}
+
+/* ── Scrollable content ──────────────────────────────────────────────────────── */
+.sos-content {
+  flex:1; overflow-y:auto; padding:12px;
+  display:flex; flex-direction:column; gap:10px;
+}
+.sos-content::-webkit-scrollbar       { width:4px; }
+.sos-content::-webkit-scrollbar-thumb { background:#2a2a2e; border-radius:4px; }
+
+/* ── Empty state ─────────────────────────────────────────────────────────────── */
+.sos-empty-state {
+  display:flex; flex-direction:column; align-items:center;
+  justify-content:center; height:100%; gap:10px; padding:40px 20px; text-align:center;
+}
+.sos-empty-icon  { font-size:36px; opacity:.15; }
+.sos-empty-title { font-size:14px; font-weight:500; color:#555; }
+.sos-empty-sub   { font-size:12px; color:#3a3a3e; }
+
+/* ── Answer card ─────────────────────────────────────────────────────────────── */
+.sos-card {
+  background:#111114; border:1px solid #1e1e22; border-radius:10px;
+  padding:12px 14px; animation:sos-fadein 0.3s ease forwards;
+}
+@keyframes sos-fadein { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
+.sos-card:hover { border-color:#2e2e35; }
+
+.sos-card-header { display:flex; align-items:center; gap:6px; margin-bottom:10px; flex-wrap:wrap; }
+.sos-ans-no {
+  font-family:'Space Mono',monospace; font-size:10px; font-weight:700;
+  color:#f5a623; letter-spacing:.04em; text-transform:uppercase; flex:1;
+}
+
+/* ── Badges ──────────────────────────────────────────────────────────────────── */
+.sos-badge { font-size:10px; font-weight:500; padding:2px 7px; border-radius:20px; font-family:'Space Mono',monospace; }
+.sos-badge-accepted { background:rgba(76,175,80,.15);  color:#4caf50; border:1px solid rgba(76,175,80,.3); }
+.sos-badge-votes    { background:rgba(100,100,120,.15); color:#888;    border:1px solid #2a2a2e; }
+.sos-badge-error    { background:rgba(229,57,53,.15);   color:#e57373; border:1px solid rgba(229,57,53,.3); }
+.sos-badge-spans    { background:rgba(245,166,35,.15);  color:#f5a623; border:1px solid rgba(245,166,35,.3); }
+.sos-timing { font-size:9px; color:#3a3a3e; font-family:'Space Mono',monospace; margin-left:auto; }
+
+/* ── Sentence rows ───────────────────────────────────────────────────────────── */
+.sos-sentences { display:flex; flex-direction:column; gap:5px; }
+.sos-sentence {
+  display:flex; align-items:flex-start; gap:7px;
+  padding:6px 8px; border-radius:6px; cursor:pointer; transition:background .15s;
+}
+.sos-sentence:hover { background:#1a1a1e; }
+.sos-sentence-highlighted { border-left: 2px solid #2a2a2e; }
+.sos-dot {
+  width:5px; height:5px; background:#f5a623; border-radius:50%;
+  flex-shrink:0; margin-top:6px; opacity:.7;
+}
+.sos-sentence-text { font-size:12px; color:#b0ada6; line-height:1.55; }
+.sos-sentence:hover .sos-sentence-text { color:#e8e6e0; }
+.sos-no-summary { font-size:11px; color:#3a3a3e; font-style:italic; padding:4px 8px; }
+.sos-error-msg  { font-size:11px; color:#e57373; padding:4px 0; }
+
+/* ── Loading skeleton ────────────────────────────────────────────────────────── */
+.sos-card-loading { pointer-events:none; }
+.sos-skeleton-line {
+  height:10px; border-radius:5px; margin-bottom:7px;
+  background:linear-gradient(90deg,#1a1a1e 25%,#222227 50%,#1a1a1e 75%);
+  background-size:200% 100%; animation:sos-shimmer 1.4s infinite;
+}
+@keyframes sos-shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+.sos-spinner-wrap { display:flex; justify-content:center; margin-top:8px; }
+.sos-spinner {
+  width:16px; height:16px; border:2px solid #2a2a2e; border-top-color:#f5a623;
+  border-radius:50%; animation:sos-spin .75s linear infinite;
+}
+@keyframes sos-spin { to{transform:rotate(360deg)} }
+
+/* ── Footer ──────────────────────────────────────────────────────────────────── */
+.sos-footer {
+  display:flex; align-items:center; justify-content:center;
+  padding:8px 16px; border-top:1px solid #1e1e22; background:#0d0d0f;
+  flex-shrink:0; font-family:'Space Mono',monospace; font-size:10px; color:#3a3a3e;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   HIGHLIGHT MARKS — SIDEBAR
+   3 types: code (red), bold (amber), italic (green)
+   ══════════════════════════════════════════════════════════════════════════════ */
+mark.sos-mark {
+  border-radius: 3px;
+  padding: 0 3px;
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  cursor: help;
+}
+mark.sos-mark-code   { background:rgba(239,68,68,0.15);  color:#fca5a5; border-bottom:1px solid rgba(239,68,68,0.4); }
+mark.sos-mark-bold   { background:rgba(245,158,11,0.15); color:#fcd34d; border-bottom:1px solid rgba(245,158,11,0.4); font-weight:700; }
+mark.sos-mark-italic { background:rgba(34,197,94,0.15);  color:#86efac; border-bottom:1px solid rgba(34,197,94,0.4);  font-style:italic; }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   HIGHLIGHT MARKS — PAGE (injected into SO answer DOM)
+   ══════════════════════════════════════════════════════════════════════════════ */
+mark.sos-page-mark {
+  border-radius: 3px;
+  padding: 0 2px;
+  animation: sos-mark-pop 0.5s ease;
+}
+@keyframes sos-mark-pop {
+  from { opacity: 0.5; }
+  to   { opacity: 1;   }
+}
+
+/* ── Orange left border on matched SO paragraph ─────────────────────────────── */
+.sos-highlight {
+  background: rgba(245,166,35,0.06) !important;
+  border-left: 3px solid #f5a623 !important;
+  padding-left: 10px !important;
+  border-radius: 3px;
+  transition: background 0.3s ease;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   TEXTAREA HIGHLIGHT BUTTON (Feature 2)
+   ══════════════════════════════════════════════════════════════════════════════ */
+.sos-textarea-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 8px 14px;
+  background: linear-gradient(135deg, #f5a623, #e8541a);
+  border: none;
+  border-radius: 6px;
+  color: #0d0d0f;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.1s;
+  z-index: 9999;
+}
+.sos-textarea-btn:hover  { opacity: 0.9; }
+.sos-textarea-btn:active { transform: scale(0.97); }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   TEXTAREA SUGGESTION PANEL (Feature 2)
+   ══════════════════════════════════════════════════════════════════════════════ */
+.sos-textarea-panel {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 420px;
+  max-height: 70vh;
+  z-index: 999999;
+  background: #0d0d0f;
+  border: 1px solid #2a2a2e;
+  border-radius: 12px;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.7);
+  display: flex;
+  flex-direction: column;
+  font-family: 'DM Sans', sans-serif;
+  overflow: hidden;
+  animation: sos-panel-in 0.25s ease;
+}
+@keyframes sos-panel-in {
+  from { opacity:0; transform:translateY(10px); }
+  to   { opacity:1; transform:none; }
+}
+
+.sos-tp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background: #111114;
+  border-bottom: 1px solid #1e1e22;
+  flex-shrink: 0;
+}
+.sos-tp-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #e8e6e0;
+}
+.sos-tp-close {
+  background: transparent;
+  border: none;
+  color: #666;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  transition: background 0.15s;
+}
+.sos-tp-close:hover { background: #1e1e22; color: #ddd; }
+
+.sos-tp-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sos-tp-body::-webkit-scrollbar       { width: 4px; }
+.sos-tp-body::-webkit-scrollbar-thumb { background: #2a2a2e; border-radius: 4px; }
+
+.sos-tp-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #888;
+  font-size: 13px;
+  padding: 20px;
+  justify-content: center;
+}
+
+.sos-tp-empty, .sos-tp-error {
+  font-size: 12px;
+  color: #666;
+  padding: 20px;
+  text-align: center;
+}
+.sos-tp-error { color: #e57373; }
+
+.sos-tp-summary {
+  font-size: 12px;
+  color: #888;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.sos-tp-summary strong { color: #e8e6e0; }
+.sos-tp-summary span   { font-weight: 700; font-family: 'Space Mono', monospace; font-size: 11px; }
+
+.sos-tp-bulk-actions {
+  display: flex;
+  gap: 8px;
+}
+.sos-tp-accept-all, .sos-tp-reject-all {
+  flex: 1;
+  padding: 7px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  transition: opacity 0.15s;
+}
+.sos-tp-accept-all { background: rgba(34,197,94,0.2);  color: #22c55e; }
+.sos-tp-reject-all { background: rgba(239,68,68,0.15); color: #ef4444; }
+.sos-tp-accept-all:hover, .sos-tp-reject-all:hover { opacity: 0.8; }
+
+/* ── Individual span rows ────────────────────────────────────────────────────── */
+.sos-tp-spans {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sos-tp-span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: #111114;
+  border-radius: 6px;
+  border: 1px solid #1e1e22;
+  flex-wrap: wrap;
+  transition: opacity 0.2s;
+}
+.sos-tp-span-accepted { border-color: #22c55e44; background: rgba(34,197,94,0.05); }
+.sos-tp-span-rejected { opacity: 0.4; }
+
+.sos-tp-span-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  flex-shrink: 0;
+}
+.sos-tp-span-text {
+  font-size: 12px;
+  color: #b0ada6;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sos-tp-conf {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  color: #555;
+  flex-shrink: 0;
+}
+.sos-tp-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.sos-tp-accept, .sos-tp-reject {
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 600;
+  transition: opacity 0.15s;
+}
+.sos-tp-accept { background: rgba(34,197,94,0.2);  color: #22c55e; }
+.sos-tp-reject { background: rgba(239,68,68,0.15); color: #ef4444; }
+.sos-tp-accept:hover, .sos-tp-reject:hover { opacity: 0.8; }
+
+/* ── Preview ─────────────────────────────────────────────────────────────────── */
+.sos-tp-preview {
+  background: #111114;
+  border: 1px solid #1e1e22;
+  border-radius: 6px;
+  padding: 10px;
+}
+.sos-tp-preview-title {
+  font-size: 10px;
+  font-family: 'Space Mono', monospace;
+  color: #555;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+.sos-tp-preview-text {
+  font-size: 12px;
+  color: #888;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* ── Footer actions ──────────────────────────────────────────────────────────── */
+.sos-tp-footer-actions {
+  display: flex;
+  gap: 8px;
+  padding-top: 4px;
+  flex-shrink: 0;
+}
+.sos-tp-apply, .sos-tp-copy-md {
+  flex: 1;
+  padding: 8px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  transition: opacity 0.15s;
+}
+.sos-tp-apply   { background: linear-gradient(135deg,#f5a623,#e8541a); color:#0d0d0f; }
+.sos-tp-copy-md { background: #1e1e22; color:#888; }
+.sos-tp-apply:hover, .sos-tp-copy-md:hover { opacity: 0.85; }

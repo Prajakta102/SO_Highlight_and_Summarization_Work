@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "SO Highlight & Summarize",
+  "version": "3.0.0",
+  "description": "Summarize SO answers + suggest Code/Bold/Italic highlights",
+  "permissions": ["activeTab", "scripting", "downloads"],
+  "host_permissions": [
+    "https://stackoverflow.com/*",
+    "http://localhost:8000/*",
+    "http://localhost:9001/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://stackoverflow.com/questions/*"],
+      "js":  ["content.js"],
+      "css": ["sidebar.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  }
+}

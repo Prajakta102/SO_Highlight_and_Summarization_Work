@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 300px;
+      font-family: 'DM Sans', 'Segoe UI', sans-serif;
+      padding: 14px;
+      background: #0d0d0f;
+      color: #e8e6e0;
+    }
+
+    .header {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 14px; padding-bottom: 12px;
+      border-bottom: 1px solid #1e1e22;
+    }
+    .logo {
+      width: 34px; height: 34px;
+      background: linear-gradient(135deg, #f5a623, #e8541a);
+      border-radius: 8px; display: grid; place-items: center;
+      font-weight: 700; font-size: 16px; color: #0d0d0f;
+    }
+    .header-text h3 { font-size: 13px; font-weight: 600; color: #e8e6e0; }
+    .header-text p  { font-size: 10px; color: #555; margin-top: 1px; font-family: monospace; }
+
+    .status-section  { margin-bottom: 12px; }
+    .status-label {
+      font-size: 10px; font-family: monospace;
+      text-transform: uppercase; letter-spacing: .06em;
+      color: #444; margin-bottom: 6px;
+    }
+    .row {
+      display: flex; align-items: center; gap: 8px;
+      padding: 7px 10px; background: #111114;
+      border: 1px solid #1e1e22; border-radius: 6px;
+      margin-bottom: 5px; font-size: 12px;
+    }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #2a2a2e; flex-shrink: 0; transition: background 0.3s;
+    }
+    .dot.ok    { background: #22c55e; box-shadow: 0 0 6px rgba(34,197,94,0.4); }
+    .dot.err   { background: #ef4444; box-shadow: 0 0 6px rgba(239,68,68,0.4); }
+    .dot.check { background: #f59e0b; animation: pulse 1s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+    .row-text { flex: 1; color: #888; }
+    .row-port { font-family: monospace; font-size: 10px; color: #444; }
+
+    .models-section { margin-bottom: 12px; }
+    .model-grid {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px;
+    }
+    .model-badge {
+      padding: 6px 4px; background: #111114;
+      border: 1px solid #1e1e22; border-radius: 6px;
+      text-align: center; font-size: 10px; font-family: monospace;
+    }
+    .model-badge .m-name  { color: #555; display: block; }
+    .model-badge .m-check { font-size: 13px; display: block; margin-top: 2px; }
+    .model-badge.ready    { border-color: #22c55e33; }
+    .model-badge.ready .m-check { color: #22c55e; }
+    .model-badge.ready .m-name  { color: #22c55e99; }
+
+    .btn-primary {
+      width: 100%; padding: 9px; margin-top: 5px;
+      background: linear-gradient(135deg, #f5a623, #e8541a);
+      border: none; border-radius: 7px; color: #0d0d0f;
+      font-weight: 700; cursor: pointer; font-size: 13px;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .btn-primary:hover  { opacity: 0.9; }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled { opacity: 0.3; cursor: default; transform: none; }
+
+    .btn-secondary {
+      width: 100%; padding: 7px; margin-top: 5px;
+      background: #111114; border: 1px solid #2a2a2e;
+      border-radius: 7px; color: #666; font-weight: 500;
+      cursor: pointer; font-size: 12px; transition: background 0.15s;
+    }
+    .btn-secondary:hover { background: #1a1a1e; color: #aaa; }
+
+    .divider { border: none; border-top: 1px solid #1e1e22; margin: 10px 0; }
+
+    .footer {
+      text-align: center; font-size: 10px;
+      color: #333; font-family: monospace; margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="logo">∑</div>
+    <div class="header-text">
+      <h3>SO Highlight & Summarize</h3>
+      <p>v3.0 · CODA + Code/Bold/Italic</p>
+    </div>
+  </div>
+
+  <div class="status-section">
+    <div class="status-label">Server Status</div>
+    <div class="row">
+      <div class="dot check" id="d-sum"></div>
+      <span class="row-text" id="s-sum">Checking summarizer…</span>
+      <span class="row-port">:8000</span>
+    </div>
+    <div class="row">
+      <div class="dot check" id="d-hi"></div>
+      <span class="row-text" id="s-hi">Checking highlighter…</span>
+      <span class="row-port">:9001</span>
+    </div>
+  </div>
+
+  <div class="models-section" id="models-section" style="display:none">
+    <div class="status-label">Highlight Models</div>
+    <div class="model-grid" id="model-grid"></div>
+  </div>
+
+  <hr class="divider">
+
+  <button class="btn-primary"   id="btn-summarize" disabled>∑ Summarize This Page</button>
+  <button class="btn-secondary" id="btn-highlight">✨ Highlight Textarea</button>
+
+  <div class="footer" id="footer-text">Checking servers…</div>
+
+  <!-- NO inline script here — moved to popup.js to satisfy Chrome MV3 CSP -->
+  <script src="popup.js"></script>
+
+</body>
+</html>

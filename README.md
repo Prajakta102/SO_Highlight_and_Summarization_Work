@@ -12,7 +12,7 @@ DevLens helps developers read long Stack Overflow (SO) answers faster. It combin
 | Highlighting server | FastAPI, port `9001`, `POST /highlight`, `GET /health` |
 | Frontend | Chrome extension (Manifest V3) in `Extension/Frontend` |
 
-> **Trained model weights will be added soon.** Until then, you can train your own models by following [Replicating the Work](#replicating-the-work).
+> The complete trained weights are included in `Extension/weights`. No model training is required to run the application locally.
 
 ---
 
@@ -74,21 +74,27 @@ SO_Highlight_and_Summarization_Work/
 │       ├── popup.html
 │       ├── popup.js
 │       └── sidebar.css
+│   └── weights/
+│       ├── Summary/
+│       ├── checkpoint-30000/
+│       ├── Bold/final_model/
+│       └── italic/final_model/
 ├── Highlight_Work/
-│   ├── code.py                  # trains the Code classifier (CodeBERT)
-│   ├── bold.py                  # trains the Bold classifier (RoBERTa-large)
-│   └── italic.py                # trains the Italic classifier (CodeBERT)
+│   ├── code.py
+│   ├── bold.py
+│   └── italic.py
 └── Summary_Work/
-    ├── lasso_improved2.py       # trains and evaluates the summarization model
+    ├── lasso_improved2.py
     └── Data/
-        ├── train.csv            # SOSum+ training split
-        └── test.csv             # SOSum+ test split
+        ├── train.csv
+        └── test.csv
 ```
 
 | Folder | Purpose |
 |---|---|
 | `Extension/Backend` | Two FastAPI inference servers |
 | `Extension/Frontend` | Chrome extension: content script, background service worker, popup, sidebar styles |
+| `Extension/weights` | All trained summarization and highlighting weights |
 | `Highlight_Work` | Training scripts for the three highlighting models |
 | `Summary_Work` | Training and evaluation script and data for the summarization model |
 
@@ -101,7 +107,7 @@ Stack Overflow page
         |
 content.js ---- reads answers, shows the sidebar, marks highlights
         |
-background.js ---- sends requests to the servers (answers processed in parallel)
+background.js ---- sends requests to the servers
         |
    +----+----------------------+
    |                           |
@@ -148,76 +154,107 @@ POST /summarize            POST /highlight
 
 **Requirements**
 
-- Python 3.10 or newer, Git, and Google Chrome.
-- The servers use a GPU if one is available, otherwise they run on CPU (slower).
-- Training the highlighting models needs an NVIDIA GPU with BF16 support, because the training scripts enable BF16 and TF32.
-- On first use, `bert-base-uncased`, `microsoft/codebert-base`, and `roberta-large` are downloaded from Hugging Face, so an internet connection is needed.
+| Requirement | Minimum | Recommended |
+|---|---|---|
+| Operating system | Windows 10 or 11 | Windows 11 |
+| Python | 3.10 | 3.11 |
+| Browser | Chrome or Chromium | Google Chrome |
+| RAM | 16 GB | 32 GB |
+| Free disk space | 10 GB | 15 GB |
+| GPU | Not required; CPU inference is supported | NVIDIA GPU with 8 GB VRAM |
+| Internet | Required for the first Hugging Face model download | Broadband connection |
 
-```bash
+Training the highlighting models additionally needs an NVIDIA GPU with CUDA, BF16/TF32 support, and enough VRAM for the configured batch size.
+
+### Windows setup
+
+Clone or download the repository, open PowerShell in the repository root, and create a virtual environment:
+
+```powershell
 git clone https://github.com/Prajakta102/SO_Highlight_and_Summarization_Work.git
 cd SO_Highlight_and_Summarization_Work
-
-python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
-
-pip install torch transformers datasets accelerate fastapi uvicorn pydantic numpy pandas scikit-learn rouge-score
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
 ```
 
-For GPU use, install the PyTorch build that matches your CUDA version from https://pytorch.org before installing the other packages.
+If Python 3.11 is unavailable, use `py -3.10 -m venv .venv`.
+
+If PowerShell blocks virtual-environment activation, allow it only for the current terminal:
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+.\.venv\Scripts\Activate.ps1
+```
+
+Install the application packages:
+
+```powershell
+python -m pip install torch transformers datasets accelerate fastapi "uvicorn[standard]" pydantic numpy pandas scikit-learn rouge-score safetensors
+```
+
+For GPU inference, install a PyTorch build that matches your NVIDIA driver and CUDA toolkit:
+
+<https://pytorch.org/get-started/locally/>
+
+Confirm whether PyTorch detected the GPU:
+
+```powershell
+python -c "import torch; print('CUDA available:', torch.cuda.is_available())"
+```
 
 ---
 
 ## Data
 
-**Summarization (included in this repo).** `Summary_Work/Data/train.csv` (3,286 rows) and `Summary_Work/Data/test.csv` (361 rows) are the SOSum+ split used by LASSO.
+**Summarization (included in this repo).** `Summary_Work/Data/train.csv` and `Summary_Work/Data/test.csv` are the SOSum+ split used by LASSO.
 
 | Column | Meaning |
 |---|---|
 | `answer` | The answer's sentences, joined by `[NEXT]` |
 | `answer_id`, `question_id` | Identifiers |
 | `question_title` | Used as the query |
-| `truth` | 0/1 label per sentence (1 = summative) |
+| `truth` | 0/1 label per sentence |
 | `tags`, `question_type` | Metadata |
 
-**Highlighting (not included in this repo).** The highlighting scripts use the dataset from Ahmed et al., *Studying and recommending information highlighting in Stack Overflow answers* (Information and Software Technology, 2024). Their replication package is at https://github.com/shaoweiwang2010/REP_2022_Information_highlight_SO. 
+**Highlighting (not included).** The highlighting scripts use the dataset from Ahmed et al., *Studying and recommending information highlighting in Stack Overflow answers*:
+https://github.com/shaoweiwang2010/REP_2022_Information_highlight_SO
 
 ---
 
 ## Replicating the Work
 
-Trained weights are not in this repository yet, so generate them with the steps below.
+The trained weights are already in `Extension/weights`, so retraining is optional.
 
 ### 1. Summarization model
 
-Open `Summary_Work/lasso_improved2.py` and set these paths near the top of the file:
+Open `Summary_Work/lasso_improved2.py` and set the training paths near the top of the file.
 
 | Variable | Set to |
 |---|---|
 | `train_path` | Path to `Summary_Work/Data/train.csv` |
 | `test_path` | Path to `Summary_Work/Data/test.csv` |
-| `SAVE_PATH_CODA` | Where to save the sentence scorer weights (`.pt`) |
-| `SAVE_PATH_MATCH` | Where to save the reranker weights (`.pt`) |
+| `SAVE_PATH_CODA` | Output `.pt` path for the sentence scorer |
+| `SAVE_PATH_MATCH` | Output `.pt` path for the reranker |
 
-The two training loops (under "PHASE 1" and "PHASE 2") are commented out in the file. For a first run, uncomment both loops. Otherwise the script tries to load existing weights from the save paths and fails. Then run:
+Uncomment the training loops under `PHASE 1` and `PHASE 2`, then run:
 
 ```bash
 cd Summary_Work
 python lasso_improved2.py
 ```
 
-The script trains the sentence scorer, then the reranker, saves both weight files, and prints sentence-level classification reports and ROUGE-1/2/L scores.
-
 ### 2. Highlighting models
 
-In each of `Highlight_Work/code.py`, `bold.py`, and `italic.py`, set:
+In `Highlight_Work/code.py`, `bold.py`, and `italic.py`, set:
 
 | Variable | Set to |
 |---|---|
-| `TRAIN_PKL`, `TEST_PKL` | The train and test pickle files for that type |
-| `SAVE_DIR` | A folder for the cached tokenized dataset |
-| `OUT_DIR` | A folder for checkpoints |
+| `TRAIN_PKL`, `TEST_PKL` | The train and test pickle files |
+| `SAVE_DIR` | Cached tokenized dataset folder |
+| `OUT_DIR` | Checkpoint output folder |
 
-In `code.py` and `bold.py`, the training call is `trainer.train(resume_from_checkpoint=True)`, which fails when no checkpoint exists yet. For a first run, switch to the commented-out `trainer.train()` line just above it. (`italic.py` already uses `trainer.train()`.) Then run:
+Then run:
 
 ```bash
 cd Highlight_Work
@@ -226,70 +263,74 @@ python bold.py
 python italic.py
 ```
 
-Each script tokenizes the data, trains, evaluates on the test set, and saves the final model to `OUT_DIR/final_model`.
-
 ---
 
 ## Running the Application Locally
 
-Everything runs on one computer. The servers and Chrome use `localhost`, so no SSH or port forwarding is needed.
+Everything in this section is run from the repository on one Windows computer. The backend now uses repository-relative weight paths, so no hard-coded machine paths need to be changed.
 
-### Step 1: Point the servers to your trained models
+### Step 1: Confirm the trained weights
 
-- In `Extension/Backend/summarizer.py`, set `CODA_WEIGHTS` and `MATCHSUM_WEIGHTS` to the two `.pt` files from [Replicating the Work](#1-summarization-model).
-- In `Extension/Backend/highlighter.py`, set the `checkpoint` entry of the `code`, `bold`, and `italic` blocks in `MODELS_CONFIG` to the matching folders (for example each `OUT_DIR/final_model`). If a configured folder does not exist, the highlighter looks in its parent folder for `final_model` or the highest-numbered `checkpoint-*`.
+The following files and folders must exist:
 
-### Step 2: Start both servers
+| Model | Required location |
+|---|---|
+| CODA summarizer | `Extension/weights/Summary/saved_coda_weights.pt` |
+| MatchSum reranker | `Extension/weights/Summary/saved_matchsum_weights.pt` |
+| Code | `Extension/weights/checkpoint-30000/model.safetensors` |
+| Bold | `Extension/weights/Bold/final_model/model.safetensors` |
+| Italic | `Extension/weights/italic/final_model/model.safetensors` |
 
-Use two terminals, with the virtual environment activated in each.
+Do not use `saved_coda_weights2.pt` or `saved_matchsum_weights2.pt` unless you intentionally retrain and replace them.
 
-Terminal 1:
+### Step 2: Start the summarizer
 
-```bash
-cd Extension/Backend
-uvicorn summarizer:app --host 127.0.0.1 --port 8000
+Open the first PowerShell terminal from the repository root:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+cd Extension\Backend
+python -m uvicorn summarizer:app --host 127.0.0.1 --port 8000
 ```
 
-Terminal 2:
+Wait until it prints `Summarizer ready`.
 
-```bash
-cd Extension/Backend
-uvicorn highlighter:app --host 127.0.0.1 --port 9001
+Check: <http://127.0.0.1:8000/health>
+
+### Step 3: Start the highlighter
+
+Open a second PowerShell terminal from the repository root:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+cd Extension\Backend
+python -m uvicorn highlighter:app --host 127.0.0.1 --port 9001
 ```
 
-Wait for `Summarizer ready` in the first terminal and `Loaded models: ['code', 'bold', 'italic']` in the second. You can also confirm in a browser:
+Wait until it prints `Loaded models: ['code', 'bold', 'italic']`.
+
+Check: <http://127.0.0.1:9001/health>
 
 | Check | URL |
 |---|---|
-| Summarizer | http://localhost:8000/health |
-| Highlighter | http://localhost:9001/health |
+| Summarizer | <http://127.0.0.1:8000/health> |
+| Highlighter | <http://127.0.0.1:9001/health> |
 
-### Step 3: Load the Chrome extension
+### Step 4: Load the Chrome extension
 
 1. Open `chrome://extensions`.
-2. Turn on **Developer mode** (top right).
-3. Click **Load unpacked** and select the `Extension/Frontend` folder.
-4. Pin the extension. Its popup shows whether both servers are reachable and which highlight models are loaded.
+2. Turn on **Developer mode**.
+3. Click **Load unpacked**.
+4. Select `Extension/Frontend`.
+5. Pin **SO Highlight & Summarize** from the Chrome extension menu.
 
-### Step 4: Use it on Stack Overflow
+The popup should show both servers as ready.
 
-Open any question at `https://stackoverflow.com/questions/...`.
+### Step 5: Open Stack Overflow
 
-| Feature | How to use it |
-|---|---|
-| Summaries | Click the **∑ Summarize** tab on the right edge of the page (or **∑ Summarize This Page** in the popup). A side panel shows one card per answer with its three selected sentences. |
-| Highlight colors | Red = Code, Amber = Bold, Green = Italic. Clicking a summary sentence scrolls to it in the answer and marks the same terms there. |
-| Writing assistance | Type at least 30 characters in the "Your Answer" editor and click **✨ Suggest Highlights**. Accept or reject each suggestion (or all at once), then click **Apply Accepted to Editor** or **Copy Markdown**. |
+Open a Stack Overflow question such as `https://stackoverflow.com/questions/...`, then use the DevLens button or sidebar to summarize the answers.
 
-### Quick start summary
-
-| Order | Where | Action |
-|---|---|---|
-| 1 | Code | Set the weight paths in `summarizer.py` and `highlighter.py` |
-| 2 | Terminal 1 | Start `summarizer:app` on port 8000 |
-| 3 | Terminal 2 | Start `highlighter:app` on port 9001 |
-| 4 | Chrome | Load unpacked `Extension/Frontend` |
-| 5 | Chrome | Open a Stack Overflow question page |
+Keep both PowerShell terminals running while using the extension.
 
 ---
 
@@ -297,10 +338,11 @@ Open any question at `https://stackoverflow.com/questions/...`.
 
 | Problem | Fix |
 |---|---|
-| Answer card shows "Summarizer HTTP 503" | The summarization weights did not load. Check `CODA_WEIGHTS` and `MATCHSUM_WEIGHTS`, and look for `Summarizer FAILED to load` in the terminal |
-| Red dot in the extension popup | That server is not running or not reachable. Start it and reopen the popup |
-| No highlights appear | Open http://localhost:9001/health and check that `models_loaded` lists `code`, `bold` and `italic` |
-| `Address already in use` | Another program is using the port. Stop it, or change the port in the `uvicorn` command, `background.js`, `popup.js`, and `host_permissions` in `manifest.json` |
-| Changes to extension files have no effect | Click the reload button for the extension on `chrome://extensions`, then refresh the Stack Overflow tab |
-| `CUDA out of memory` | Close other GPU programs, or run on CPU |
-| Slow first request | The models load when the servers start, and the first requests can still be slower |
+| `Summarizer FAILED to load` | Confirm both `.pt` files exist in `Extension/weights/Summary` |
+| `No highlight models loaded` | Confirm the Code, Bold, and Italic folders exist under `Extension/weights` |
+| Summarizer HTTP 503 | Check `CODA_WEIGHTS` and `MATCHSUM_WEIGHTS` |
+| Red dot in popup | Start the corresponding server |
+| No highlights | Check the highlighter `/health` response |
+| Address already in use | Stop the process using the port |
+| Extension changes do not appear | Reload the extension, then refresh Stack Overflow |
+| CUDA out of memory | Close GPU programs or run on CPU |

@@ -20,6 +20,7 @@ HOW TO RUN:
 
 import time
 import logging
+from threading import Lock
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -29,8 +30,8 @@ from typing import List, Optional
 from model.predictor import Predictor
 
 # ── Config — set your actual weight file paths here ───────────────────────────
-CODA_WEIGHTS     = "/home/aman_swaraj/Desktop/PRAJAKTA/HIGHLIGHT_WORK/Brower_Extension/weights/saved_coda_weights.pt"
-MATCHSUM_WEIGHTS = "/home/aman_swaraj/Desktop/PRAJAKTA/HIGHLIGHT_WORK/Brower_Extension/weights/saved_matchsum_weights.pt"
+CODA_WEIGHTS     = r"D:\SO_Highlight_and_Summarization_Work-main\SO_Highlight_and_Summarization_Work-main\Extension\weights\Summary\saved_coda_weights2.pt"
+MATCHSUM_WEIGHTS = r"D:\SO_Highlight_and_Summarization_Work-main\SO_Highlight_and_Summarization_Work-main\Extension\weights\Summary\saved_matchsum_weights2.pt"
 
 # ── Logging ───────────────────────────────────────────────────────────────────
 logging.basicConfig(
@@ -42,6 +43,7 @@ log = logging.getLogger(__name__)
 
 # ── Global model instance ─────────────────────────────────────────────────────
 predictor: Predictor = None
+inference_lock = Lock()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -112,10 +114,11 @@ def summarize(req: SummarizeRequest):
 
     t0 = time.perf_counter()
 
-    summary_sentences = predictor.predict(
-        question_title=req.question_title,
-        sentences=req.sentences
-    )
+    with inference_lock:
+        summary_sentences = predictor.predict(
+            question_title=req.question_title,
+            sentences=req.sentences
+        )
 
     ms = int((time.perf_counter() - t0) * 1000)
     log.info(f"[SUMMARIZE] selected={len(summary_sentences)}  time={ms}ms")

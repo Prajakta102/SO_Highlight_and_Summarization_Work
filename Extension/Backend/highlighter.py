@@ -25,7 +25,6 @@ import os
 import glob
 import time
 import logging
-from threading import Lock
 from contextlib import asynccontextmanager
 
 import numpy as np
@@ -46,7 +45,7 @@ log = logging.getLogger(__name__)
 # ── Config — update these paths ───────────────────────────────────────────────
 MODELS_CONFIG = {
     "code": {
-        "checkpoint": r"D:\SO_Highlight_and_Summarization_Work-main\SO_Highlight_and_Summarization_Work-main\Extension\weights\Code\checkpoint-30000",
+        "checkpoint": "/home/aman_swaraj/Desktop/PRAJAKTA/HIGHLIGHT_WORK/CHECKPOINTS_BIO/checkpoint-30000",
         "base_model": "microsoft/codebert-base",
         "labels"    : ["O", "B-code",   "I-code"],
         "markup"    : ("`",  "`"),
@@ -55,7 +54,7 @@ MODELS_CONFIG = {
         "priority"  : 3,
     },
     "bold": {
-        "checkpoint": r"D:\SO_Highlight_and_Summarization_Work-main\SO_Highlight_and_Summarization_Work-main\Extension\weights\Bold\final_model",
+        "checkpoint": "/home/aman_swaraj/Desktop/PRAJAKTA/HIGHLIGHT_WORK/CHECKPOINTS/BOLD/checkpoint-35000",
         "base_model": "roberta-large",
         "labels"    : ["O", "B-bold",   "I-bold"],
         "markup"    : ("**", "**"),
@@ -64,7 +63,7 @@ MODELS_CONFIG = {
         "priority"  : 2,
     },
     "italic": {
-        "checkpoint": r"D:\SO_Highlight_and_Summarization_Work-main\SO_Highlight_and_Summarization_Work-main\Extension\weights\italic\final_model",
+        "checkpoint": "/home/aman_swaraj/Desktop/PRAJAKTA/HIGHLIGHT_WORK/CHECKPOINTS/ITALIC/final_model",
         "base_model": "microsoft/codebert-base",
         "labels"    : ["O", "B-italic", "I-italic"],
         "markup"    : ("*",  "*"),
@@ -78,7 +77,6 @@ DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 # ── Global model store ────────────────────────────────────────────────────────
 loaded_models = {}
-inference_lock = Lock()
 
 # ══════════════════════════════════════════════════════════════════════════════
 # MODEL LOADING
@@ -442,8 +440,7 @@ def highlight(req: HighlightRequest):
     log.info(f"[HIGHLIGHT] len={len(text)}  text={text[:80]}...")
 
     t0     = time.perf_counter()
-    with inference_lock, torch.inference_mode():
-        result = run_all_models(text)
+    result = run_all_models(text)
     ms     = int((time.perf_counter() - t0) * 1000)
 
     log.info(f"[HIGHLIGHT] spans={len(result['spans'])}  time={ms}ms")

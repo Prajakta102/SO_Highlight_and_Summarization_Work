@@ -492,7 +492,8 @@ function injectTextareaButton() {
 
 function addHighlightButton(container) {
   const btn = document.createElement("button");
-  btn.className   = "sos-textarea-btn";
+  btn.type = "button";
+  btn.className = "sos-textarea-btn";
   btn.textContent = "✨ Suggest Highlights";
   btn.title       = "AI will suggest Code, Bold, and Italic highlights for your answer";
   btn.addEventListener("click", onSuggestHighlightsClick);
@@ -548,7 +549,7 @@ function showTextareaLoading(text) {
   panel.innerHTML = `
     <div class="sos-tp-header">
       <span class="sos-tp-title">✨ Suggest Highlights</span>
-      <button class="sos-tp-close" onclick="document.getElementById('sos-textarea-panel').remove()">✕</button>
+      <button type="button" class="sos-tp-close" onclick="document.getElementById('sos-textarea-panel').remove()">✕</button>
     </div>
     <div class="sos-tp-body">
       <div class="sos-tp-loading">
@@ -590,8 +591,8 @@ function renderTextareaPanel(payload) {
         <span class="sos-tp-span-text">${escapeHtml(sp.text)}</span>
         <span class="sos-tp-conf">${(sp.confidence * 100).toFixed(0)}%</span>
         <div class="sos-tp-actions">
-          <button class="sos-tp-accept" data-idx="${type}_${i}">✓ Accept</button>
-          <button class="sos-tp-reject" data-idx="${type}_${i}">✗ Reject</button>
+          <button type="button" class="sos-tp-accept" data-idx="${type}_${i}">✓ Accept</button>
+          <button type="button" class="sos-tp-reject" data-idx="${type}_${i}">✗ Reject</button>
         </div>
       </div>
     `).join("");
@@ -612,8 +613,8 @@ function renderTextareaPanel(payload) {
     </div>
 
     <div class="sos-tp-bulk-actions">
-      <button class="sos-tp-accept-all">✓ Accept All</button>
-      <button class="sos-tp-reject-all">✗ Reject All</button>
+      <button type="button" class="sos-tp-accept-all">✓ Accept All</button>
+      <button type="button" class="sos-tp-reject-all">✗ Reject All</button>
     </div>
 
     <div class="sos-tp-spans" id="sos-tp-spans">${allRows}</div>
@@ -624,13 +625,22 @@ function renderTextareaPanel(payload) {
     </div>
 
     <div class="sos-tp-footer-actions">
-      <button class="sos-tp-apply" id="sos-tp-apply">Apply Accepted to Editor</button>
-      <button class="sos-tp-copy-md" id="sos-tp-copy-md">Copy Markdown</button>
+      <button type="button" class="sos-tp-apply" id="sos-tp-apply">Apply Accepted to Editor</button>
+      <button type="button" class="sos-tp-copy-md" id="sos-tp-copy-md">Copy Markdown</button>
     </div>
   `;
 
-  // State: track which spans are accepted
-  const acceptedSet = new Set(spans.map((_, i) => `${spans[i].type}_${i}`));
+  // Button IDs are indexed within each type, not across the whole response.
+  const acceptedSet = new Set();
+  const indexesByType = new Map();
+  for (const span of spans) {
+    const typeIndex = indexesByType.get(span.type) || 0;
+    acceptedSet.add(`${span.type}_${typeIndex}`);
+    indexesByType.set(span.type, typeIndex + 1);
+  }
+  panel.querySelectorAll(".sos-tp-span").forEach(row => {
+    row.classList.add("sos-tp-span-accepted");
+  });
 
   // Individual accept/reject
   panel.querySelectorAll(".sos-tp-accept").forEach(btn => {
@@ -702,7 +712,7 @@ function showTextareaError(msg) {
   panel.innerHTML = `
     <div class="sos-tp-header">
       <span class="sos-tp-title">✨ Suggest Highlights</span>
-      <button class="sos-tp-close" onclick="this.closest('#sos-textarea-panel').remove()">✕</button>
+      <button type="button" class="sos-tp-close" onclick="this.closest('#sos-textarea-panel').remove()">✕</button>
     </div>
     <div class="sos-tp-body">
       <div class="sos-tp-error">${escapeHtml(msg)}</div>
@@ -728,7 +738,7 @@ function applySpansToTextarea(allSpans, acceptedSet) {
   );
   if (!textarea) return;
 
-  const MARKUP = { code: ["`","` "], bold: ["**","**"], italic: ["*","*"] };
+  const MARKUP = { code: ["`","`"], bold: ["**","**"], italic: ["*","*"] };
 
   // Only accepted spans, sorted by start position descending
   // (reverse order so inserting markup doesn't shift positions)

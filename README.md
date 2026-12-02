@@ -139,6 +139,17 @@ python lasso_improved2.py
 
 The highlighting dataset is not included. Get the data from the [Ahmed et al. replication package](https://github.com/shaoweiwang2010/REP_2022_Information_highlight_SO). In `Highlight_Work/code.py`, `bold.py`, and `italic.py`, update `TRAIN_PKL`, `TEST_PKL`, `SAVE_DIR`, and `OUT_DIR`. For a fresh run, use `trainer.train()` rather than resuming from a checkpoint.
 
+#### Highlighting model configuration
+
+| Setting | Code | Bold | Italic |
+|---|---|---|---|
+| Encoder | CodeBERT | RoBERTa-large | CodeBERT |
+| Loss | Standard CE | Weighted CE | Weighted CE |
+| Class weights | none | `[1, 3, 3]` | `√(inverse frequency)` |
+| Learning rate | `3e-5` | `1e-5` | `3e-5` |
+| Effective batch size | 32 | 32 (16 × 2) | 32 |
+| Max epochs | 5 | 3 | 10 |
+
 ```powershell
 cd Highlight_Work
 python code.py

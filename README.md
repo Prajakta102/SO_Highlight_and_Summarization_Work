@@ -4,15 +4,10 @@ DevLens is a Chrome extension for Stack Overflow. It summarizes answers and high
 
 ## Contents
 
-1. [Demo video](#demo-video)
-2. [Run the Chrome extension locally](#run-the-chrome-extension-locally)
-3. [Replicate the work and train models](#replicate-the-work-and-train-models)
-4. [Results](#results)
-5. [Troubleshooting](#troubleshooting)
-
-## Demo video
-
-[Watch the DevLens demo on YouTube](https://www.youtube.com/watch?v=GviuC1iZegc)
+1. [Run the Chrome extension locally](#run-the-chrome-extension-locally)
+2. [Replicate the work and train models](#replicate-the-work-and-train-models)
+3. [Results](#results)
+4. [Troubleshooting](#troubleshooting)
 
 ## Run the Chrome extension locally
 
